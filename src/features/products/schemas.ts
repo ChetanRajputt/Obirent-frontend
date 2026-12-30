@@ -47,7 +47,6 @@ export const productFormSchema = yup.object({
   images: yup
     .array(yup.mixed<File>().required())
     .required()
-    .min(1, "Add at least one photo")
     .max(MAX_IMAGES, `You can add up to ${MAX_IMAGES} photos`)
     .test("file-type", "Only JPG, PNG or WebP images are allowed", (files) =>
       (files ?? []).every((file) => (ACCEPTED_IMAGE_TYPES as readonly string[]).includes(file.type)),

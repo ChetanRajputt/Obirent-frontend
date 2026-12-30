@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Box, ButtonBase, Stack } from "@mui/material";
+import { getProductImageUrl } from "../../utils/productImageUrl";
 
 interface ImageGalleryProps {
   images: string[];
@@ -33,7 +34,7 @@ export function ImageGallery({ images, title }: ImageGalleryProps) {
       >
         <Image
           key={images[active]}
-          src={images[active]}
+          src={getProductImageUrl(images[active])}
           alt={`${title}, photo ${active + 1} of ${images.length}`}
           fill
           priority={active === 0}
@@ -61,7 +62,7 @@ export function ImageGallery({ images, title }: ImageGalleryProps) {
                 opacity: index === active ? 1 : 0.75,
               }}
             >
-              <Image src={src} alt="" fill sizes="88px" style={{ objectFit: "cover" }} />
+              <Image src={getProductImageUrl(src)} alt="" fill sizes="88px" style={{ objectFit: "cover" }} />
             </ButtonBase>
           ))}
         </Stack>

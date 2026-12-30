@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Box, Card, CardActionArea, CardContent, Chip, Stack, Typography } from "@mui/material";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import { formatPriceWithPeriod } from "@/utils/format";
+import { getProductImageUrl } from "../utils/productImageUrl";
 import type { ProductSummary } from "../types";
 
 export function ProductCard({ product }: { product: ProductSummary }) {
@@ -10,7 +11,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
       <CardActionArea href={`/products/${product.id}`} sx={{ height: "100%", width: "100%", minWidth: 0 }}>
         <Box sx={{ position: "relative", aspectRatio: "4 / 3", bgcolor: "action.hover" }}>
           <Image
-            src={product.imageUrl}
+            src={getProductImageUrl(product.imageUrl)}
             alt={product.title}
             fill
             sizes="(max-width: 600px) 50vw, (max-width: 1200px) 33vw, 25vw"

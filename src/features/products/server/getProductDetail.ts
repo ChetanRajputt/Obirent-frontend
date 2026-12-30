@@ -1,12 +1,13 @@
 import { cache } from "react";
-import { getMockProductDetail } from "../mock/queryProduct";
+import { env } from "@/config/env";
 import type { ProductDetail } from "../types";
 
-/**
- * TEMPORARY: reads mock data. When the backend is ready, replace the body with
- *   fetch(`${env.apiBaseUrl}/products/${id}`, { next: { revalidate: 60 } })
- * returning null on a 404. `cache()` dedupes the call between generateMetadata and the page.
- */
 export const getProductDetail = cache(async (id: string): Promise<ProductDetail | null> => {
-  return getMockProductDetail(id) ?? null;
+  const response = await fetch(`${env.apiBaseUrl}/products/${encodeURIComponent(id)}`, { cache: "no-store" });
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    throw new Error(`Failed to load product details (${response.status})`);
+  }
+  const result = (await response.json()) as { success: true; data: ProductDetail };
+  return result.data;
 });

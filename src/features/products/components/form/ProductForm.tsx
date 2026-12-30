@@ -19,9 +19,10 @@ import {
 import { FormTextField } from "@/components/form/FormTextField";
 import { LOCATIONS } from "@/config/locations";
 import { getErrorMessage } from "@/utils/apiError";
-import { useCreateProductMutation, useGetCategoriesQuery } from "../../api/productsApi";
+import { useCreateProductMutation, useGetCategoriesQuery, useUpdateProductMutation } from "../../api/productsApi";
 import { RENTAL_PERIOD_OPTIONS } from "../../constants";
 import { productFormSchema, type ProductFormValues } from "../../schemas";
+import type { ProductDetail } from "../../types";
 import { ImageUploader } from "./ImageUploader";
 
 const twoColumns = { display: "grid", gap: 2.5, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } } as const;
@@ -44,22 +45,59 @@ function FormSection({ title, description, children }: { title: string; descript
   );
 }
 
-export function ProductForm() {
+export function ProductForm({ initialProduct }: { initialProduct?: ProductDetail }) {
   const router = useRouter();
   const { data: categories, isLoading: categoriesLoading } = useGetCategoriesQuery();
   const [createProduct, { isLoading }] = useCreateProductMutation();
+  const [updateProduct, { isLoading: isUpdating }] = useUpdateProductMutation();
   const [formError, setFormError] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | undefined>();
+  const [existingImages, setExistingImages] = useState(initialProduct?.images ?? []);
+  const isEditing = Boolean(initialProduct);
+  const isSubmitting = isLoading || isUpdating;
 
-  const { control, handleSubmit, trigger } = useForm<ProductFormValues>({
+  const { control, handleSubmit, trigger } = useForm<ProductFormValues, undefined, ProductFormValues>({
     resolver: yupResolver(productFormSchema),
-    defaultValues: { title: "", description: "", pricePeriod: "day", isAvailable: true, images: [] },
+    defaultValues: initialProduct
+      ? {
+          title: initialProduct.title,
+          description: initialProduct.description,
+          categoryId: initialProduct.categorySlug,
+          price: initialProduct.price,
+          pricePeriod: initialProduct.period,
+          securityDeposit: initialProduct.securityDeposit,
+          city: initialProduct.city,
+          isAvailable: initialProduct.isAvailable,
+          images: [],
+        }
+      : { title: "", description: "", pricePeriod: "day", isAvailable: true, images: [] },
   });
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
+    setPhotoError(undefined);
+    const images = values.images ?? [];
+    if (images.length + existingImages.length < 1) {
+      setPhotoError("Add at least one photo");
+      setFormError("Add at least one photo before saving.");
+      return;
+    }
+
     try {
-      await createProduct({ ...values, securityDeposit: values.securityDeposit ?? null }).unwrap();
-      router.push("/dashboard/listings?created=1");
+      const input = {
+        ...values,
+        images,
+        securityDeposit: values.securityDeposit ?? null,
+      };
+      if (initialProduct) {
+        await updateProduct({
+          id: initialProduct.id,
+          input: { ...input, keepImages: existingImages },
+        }).unwrap();
+      } else {
+        await createProduct(input).unwrap();
+      }
+      router.push(isEditing ? "/dashboard/listings" : "/dashboard/listings?created=1");
     } catch (error) {
       setFormError(getErrorMessage(error));
     }
@@ -68,6 +106,9 @@ export function ProductForm() {
   return (
     <Stack component="form" spacing={3} onSubmit={onSubmit} noValidate>
       {formError && <Alert severity="error">{formError}</Alert>}
+      {categoriesLoading === false && !categories?.length && (
+        <Alert severity="error">Categories could not be loaded. Please try again later.</Alert>
+      )}
 
       <FormSection title="Basic details" description="Help renters understand what they are getting.">
         <FormTextField control={control} name="title" label="Title" placeholder="e.g. Sony A7 III mirrorless camera" />
@@ -143,27 +184,33 @@ export function ProductForm() {
               value={field.value ?? []}
               onChange={(files) => {
                 field.onChange(files);
+                setPhotoError(undefined);
                 void trigger("images"); // validate type, size and count immediately, not only on submit
               }}
-              error={fieldState.error?.message}
-              disabled={isLoading}
+              existingImages={existingImages}
+              onRemoveExisting={(image) => {
+                setExistingImages((current) => current.filter((item) => item !== image));
+                setPhotoError(undefined);
+              }}
+              error={fieldState.error?.message ?? photoError}
+              disabled={isSubmitting}
             />
           )}
         />
       </FormSection>
 
       <Stack direction="row" sx={{ justifyContent: "flex-end" }} spacing={1.5}>
-        <Button href="/dashboard/listings" color="inherit" disabled={isLoading}>
+        <Button href="/dashboard/listings" color="inherit" disabled={isSubmitting}>
           Cancel
         </Button>
         <Button
           type="submit"
           variant="contained"
           size="large"
-          disabled={isLoading}
-          startIcon={isLoading ? <CircularProgress size={18} color="inherit" /> : undefined}
+          disabled={isSubmitting}
+          startIcon={isSubmitting ? <CircularProgress size={18} color="inherit" /> : undefined}
         >
-          {isLoading ? "Publishing…" : "Publish listing"}
+          {isSubmitting ? (isEditing ? "Saving…" : "Publishing…") : isEditing ? "Save changes" : "Publish listing"}
         </Button>
       </Stack>
     </Stack>

@@ -1,4 +1,5 @@
-// Frontend working types. Align with the backend contract once it exists.
+import type { LocationName } from "@/config/locations";
+
 export type RentalPeriod = "hour" | "day" | "week" | "month";
 
 export type CategoryIconKey =
@@ -20,7 +21,7 @@ export interface ProductSummary {
   imageUrl: string;
   price: number;
   period: RentalPeriod;
-  city: string;
+  city: LocationName;
   categoryName: string;
   isFeatured: boolean;
   isAvailable: boolean;
@@ -28,7 +29,6 @@ export interface ProductSummary {
 }
 
 
-// TEMPORARY response shape. Replace with the backend's pagination contract.
 export interface ProductListResponse {
   items: ProductSummary[];
   total: number;
@@ -36,7 +36,6 @@ export interface ProductListResponse {
   pageSize: number;
 }
 
-// TEMPORARY detail shape. Align with the backend contract.
 export interface ProductOwner {
   id: string;
   name: string;
@@ -70,7 +69,11 @@ export interface CreateProductRequest {
   price: number;
   pricePeriod: RentalPeriod;
   securityDeposit: number | null;
-  city: string;
+  city: LocationName;
   isAvailable: boolean;
   images: File[];
+}
+
+export interface UpdateProductRequest extends CreateProductRequest {
+  keepImages: string[];
 }

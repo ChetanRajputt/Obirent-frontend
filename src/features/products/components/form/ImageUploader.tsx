@@ -6,10 +6,13 @@ import { Box, Chip, FormHelperText, IconButton, Typography } from "@mui/material
 import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternateOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import { ACCEPTED_IMAGE_TYPES, MAX_IMAGES, MAX_IMAGE_SIZE_MB } from "../../constants";
+import { getProductImageUrl } from "../../utils/productImageUrl";
 
 interface ImageUploaderProps {
   value: File[];
+  existingImages?: string[];
   onChange: (files: File[]) => void;
+  onRemoveExisting?: (image: string) => void;
   error?: string;
   disabled?: boolean;
 }
@@ -32,6 +35,8 @@ function Thumbnail({ file, isCover, onRemove }: { file: File; isCover: boolean; 
   // Syncs with an external resource (a blob URL). The cleanup frees it, which also holds up under StrictMode.
   useEffect(() => {
     const objectUrl = URL.createObjectURL(file);
+    // The effect owns this external object URL and its cleanup.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setUrl(objectUrl);
     return () => URL.revokeObjectURL(objectUrl);
   }, [file]);
@@ -64,14 +69,14 @@ function Thumbnail({ file, isCover, onRemove }: { file: File; isCover: boolean; 
   );
 }
 
-export function ImageUploader({ value, onChange, error, disabled }: ImageUploaderProps) {
+export function ImageUploader({ value, existingImages = [], onChange, onRemoveExisting, error, disabled }: ImageUploaderProps) {
   const [dragging, setDragging] = useState(false);
-  const isFull = value.length >= MAX_IMAGES;
+  const isFull = value.length + existingImages.length >= MAX_IMAGES;
 
   const addFiles = (incoming: ArrayLike<File>) => {
     const existing = new Set(value.map(fileKey));
     const fresh = Array.from(incoming).filter((file) => !existing.has(fileKey(file)));
-    onChange([...value, ...fresh].slice(0, MAX_IMAGES));
+    onChange([...value, ...fresh].slice(0, MAX_IMAGES - existingImages.length));
   };
 
   return (
@@ -123,7 +128,7 @@ export function ImageUploader({ value, onChange, error, disabled }: ImageUploade
           {isFull ? `Maximum of ${MAX_IMAGES} photos reached` : "Drag photos here or click to browse"}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          {value.length} of {MAX_IMAGES} added
+          {value.length + existingImages.length} of {MAX_IMAGES} added
         </Typography>
       </Box>
 
@@ -137,9 +142,35 @@ export function ImageUploader({ value, onChange, error, disabled }: ImageUploade
             <Thumbnail
               key={fileKey(file)}
               file={file}
-              isCover={index === 0}
+              isCover={index === 0 && existingImages.length === 0}
               onRemove={() => onChange(value.filter((f) => f !== file))}
             />
+          ))}
+        </Box>
+      )}
+
+      {existingImages.length > 0 && (
+        <Box component="ul" sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, listStyle: "none", m: 0, mt: 2, p: 0 }}>
+          {existingImages.map((src, index) => (
+            <Box
+              component="li"
+              key={src}
+              sx={{ position: "relative", width: 112, height: 112, borderRadius: 2, overflow: "hidden", border: 1, borderColor: "divider" }}
+            >
+              <Image src={getProductImageUrl(src)} alt={`Existing photo ${index + 1}`} fill sizes="112px" style={{ objectFit: "cover" }} />
+              {index === 0 && (
+                <Chip label="Cover" size="small" color="primary" sx={{ position: "absolute", left: 6, bottom: 6 }} />
+              )}
+              <IconButton
+                size="small"
+                aria-label={`Remove existing photo ${index + 1}`}
+                disabled={disabled}
+                onClick={() => onRemoveExisting?.(src)}
+                sx={{ position: "absolute", top: 4, right: 4, bgcolor: "background.paper", "&:hover": { bgcolor: "background.paper" } }}
+              >
+                <CloseIcon fontSize="small" />
+              </IconButton>
+            </Box>
           ))}
         </Box>
       )}
