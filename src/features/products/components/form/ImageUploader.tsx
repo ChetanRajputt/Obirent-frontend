@@ -6,7 +6,7 @@ import { Box, Chip, FormHelperText, IconButton, Typography } from "@mui/material
 import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternateOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import { ACCEPTED_IMAGE_TYPES, MAX_IMAGES, MAX_IMAGE_SIZE_MB } from "../../constants";
-import { getProductImageUrl } from "../../utils/productImageUrl";
+import { getProductImageUrl, shouldBypassProductImageOptimization } from "../../utils/productImageUrl";
 
 interface ImageUploaderProps {
   value: File[];
@@ -157,7 +157,14 @@ export function ImageUploader({ value, existingImages = [], onChange, onRemoveEx
               key={src}
               sx={{ position: "relative", width: 112, height: 112, borderRadius: 2, overflow: "hidden", border: 1, borderColor: "divider" }}
             >
-              <Image src={getProductImageUrl(src)} alt={`Existing photo ${index + 1}`} fill sizes="112px" style={{ objectFit: "cover" }} />
+              <Image
+                src={getProductImageUrl(src)}
+                alt={`Existing photo ${index + 1}`}
+                fill
+                unoptimized={shouldBypassProductImageOptimization(src)}
+                sizes="112px"
+                style={{ objectFit: "cover" }}
+              />
               {index === 0 && (
                 <Chip label="Cover" size="small" color="primary" sx={{ position: "absolute", left: 6, bottom: 6 }} />
               )}

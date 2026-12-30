@@ -2,14 +2,14 @@
 import type { Category, ProductSummary } from "../types";
 
 export const mockCategories: Category[] = [
-  { id: "c1", slug: "electronics", name: "Electronics", icon: "electronics", listingCount: 320, isPopular: true },
-  { id: "c2", slug: "vehicles", name: "Vehicles", icon: "vehicles", listingCount: 210, isPopular: true },
-  { id: "c3", slug: "furniture", name: "Furniture", icon: "furniture", listingCount: 145, isPopular: false },
-  { id: "c4", slug: "cameras", name: "Cameras", icon: "cameras", listingCount: 98, isPopular: true },
-  { id: "c5", slug: "tools", name: "Tools", icon: "tools", listingCount: 187, isPopular: true },
-  { id: "c6", slug: "fashion", name: "Fashion", icon: "fashion", listingCount: 76, isPopular: false },
-  { id: "c7", slug: "sports", name: "Sports & Outdoor", icon: "sports", listingCount: 132, isPopular: false },
-  { id: "c8", slug: "events", name: "Events", icon: "events", listingCount: 64, isPopular: false },
+  { id: "c1", slug: "electronics", name: "Electronics", icon: "electronics", isPopular: true, children: [] },
+  { id: "c2", slug: "vehicles", name: "Vehicles", icon: "vehicles", isPopular: true, children: [] },
+  { id: "c3", slug: "furniture", name: "Furniture", icon: "furniture", isPopular: false, children: [] },
+  { id: "c4", slug: "cameras", name: "Cameras", icon: "cameras", isPopular: true, children: [] },
+  { id: "c5", slug: "tools", name: "Tools", icon: "tools", isPopular: true, children: [] },
+  { id: "c6", slug: "fashion", name: "Fashion", icon: "fashion", isPopular: false, children: [] },
+  { id: "c7", slug: "sports", name: "Sports & Outdoor", icon: "sports", isPopular: false, children: [] },
+  { id: "c8", slug: "events", name: "Events", icon: "events", isPopular: false, children: [] },
 ];
 
 const img = (seed: string) => `https://picsum.photos/seed/${seed}/640/480`;

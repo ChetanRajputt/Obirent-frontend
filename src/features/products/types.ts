@@ -11,8 +11,12 @@ export interface Category {
   slug: string;
   name: string;
   icon: CategoryIconKey;
-  listingCount: number;
   isPopular: boolean;
+  children: Array<{
+    id: string;
+    slug: string;
+    name: string;
+  }>;
 }
 
 export interface ProductSummary {

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Box, ButtonBase, Stack } from "@mui/material";
-import { getProductImageUrl } from "../../utils/productImageUrl";
+import { getProductImageUrl, shouldBypassProductImageOptimization } from "../../utils/productImageUrl";
 
 interface ImageGalleryProps {
   images: string[];
@@ -37,6 +37,7 @@ export function ImageGallery({ images, title }: ImageGalleryProps) {
           src={getProductImageUrl(images[active])}
           alt={`${title}, photo ${active + 1} of ${images.length}`}
           fill
+          unoptimized={shouldBypassProductImageOptimization(images[active])}
           priority={active === 0}
           sizes="(max-width: 900px) 100vw, 60vw"
           style={{ objectFit: "cover" }}
@@ -62,7 +63,14 @@ export function ImageGallery({ images, title }: ImageGalleryProps) {
                 opacity: index === active ? 1 : 0.75,
               }}
             >
-              <Image src={getProductImageUrl(src)} alt="" fill sizes="88px" style={{ objectFit: "cover" }} />
+              <Image
+                src={getProductImageUrl(src)}
+                alt=""
+                fill
+                unoptimized={shouldBypassProductImageOptimization(src)}
+                sizes="88px"
+                style={{ objectFit: "cover" }}
+              />
             </ButtonBase>
           ))}
         </Stack>

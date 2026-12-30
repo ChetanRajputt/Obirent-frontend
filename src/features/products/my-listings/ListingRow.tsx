@@ -8,7 +8,7 @@ import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import { formatDate, formatPriceWithPeriod } from "@/utils/format";
 import { getErrorMessage } from "@/utils/apiError";
 import { useDeleteProductMutation } from "../api/productsApi";
-import { getProductImageUrl } from "../utils/productImageUrl";
+import { getProductImageUrl, shouldBypassProductImageOptimization } from "../utils/productImageUrl";
 import type { MyListing } from "../types";
 
 export function ListingRow({ listing }: { listing: MyListing }) {
@@ -41,7 +41,14 @@ export function ListingRow({ listing }: { listing: MyListing }) {
           bgcolor: "action.hover",
         }}
       >
-        <Image src={getProductImageUrl(listing.imageUrl)} alt="" fill sizes="(max-width: 600px) 100vw, 120px" style={{ objectFit: "cover" }} />
+        <Image
+          src={getProductImageUrl(listing.imageUrl)}
+          alt=""
+          fill
+          unoptimized={shouldBypassProductImageOptimization(listing.imageUrl)}
+          sizes="(max-width: 600px) 100vw, 120px"
+          style={{ objectFit: "cover" }}
+        />
       </Box>
 
       <Box sx={{ flex: 1, minWidth: 0 }}>

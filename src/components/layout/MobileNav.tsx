@@ -16,7 +16,11 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
   const { logout } = useLogout();
 
   const items = isAuthenticated
-    ? [...mainNav, { label: "My listings", href: "/dashboard/listings" }]
+    ? [
+        ...mainNav,
+        { label: "My listings", href: "/dashboard/listings" },
+        ...(user?.role === "admin" ? [{ label: "Admin", href: "/admin" }] : []),
+      ]
     : [...mainNav, { label: "Login", href: "/login" }, { label: "Create account", href: "/register" }];
 
   return (

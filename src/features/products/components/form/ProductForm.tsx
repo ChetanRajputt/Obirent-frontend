@@ -6,6 +6,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { Controller, useForm } from "react-hook-form";
 import {
   Alert,
+  Box,
   Button,
   CircularProgress,
   FormControlLabel,
@@ -19,6 +20,7 @@ import {
 import { FormTextField } from "@/components/form/FormTextField";
 import { LOCATIONS } from "@/config/locations";
 import { getErrorMessage } from "@/utils/apiError";
+import { useGetMySubscriptionQuery } from "@/features/plans/api/plansApi";
 import { useCreateProductMutation, useGetCategoriesQuery, useUpdateProductMutation } from "../../api/productsApi";
 import { RENTAL_PERIOD_OPTIONS } from "../../constants";
 import { productFormSchema, type ProductFormValues } from "../../schemas";
@@ -48,6 +50,12 @@ function FormSection({ title, description, children }: { title: string; descript
 export function ProductForm({ initialProduct }: { initialProduct?: ProductDetail }) {
   const router = useRouter();
   const { data: categories, isLoading: categoriesLoading } = useGetCategoriesQuery();
+  const {
+    data: subscription,
+    isLoading: subscriptionLoading,
+    isError: subscriptionError,
+    refetch: refetchSubscription,
+  } = useGetMySubscriptionQuery();
   const [createProduct, { isLoading }] = useCreateProductMutation();
   const [updateProduct, { isLoading: isUpdating }] = useUpdateProductMutation();
   const [formError, setFormError] = useState<string | null>(null);
@@ -72,6 +80,23 @@ export function ProductForm({ initialProduct }: { initialProduct?: ProductDetail
         }
       : { title: "", description: "", pricePeriod: "day", isAvailable: true, images: [] },
   });
+
+  if (!initialProduct && subscriptionLoading) {
+    return <Box sx={{ display: "grid", placeItems: "center", py: 6 }}><CircularProgress aria-label="Checking subscription" /></Box>;
+  }
+  if (!initialProduct && subscriptionError) {
+    return <Alert severity="error" action={<Button color="inherit" size="small" onClick={refetchSubscription}>Retry</Button>}>Your subscription status couldn&apos;t be checked.</Alert>;
+  }
+  if (!initialProduct && !subscription) {
+    return (
+      <Alert
+        severity="warning"
+        action={<Button color="inherit" href="/plans">Choose a plan</Button>}
+      >
+        An active plan is required to publish a listing.
+      </Alert>
+    );
+  }
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
@@ -106,6 +131,9 @@ export function ProductForm({ initialProduct }: { initialProduct?: ProductDetail
   return (
     <Stack component="form" spacing={3} onSubmit={onSubmit} noValidate>
       {formError && <Alert severity="error">{formError}</Alert>}
+      {initialProduct && !subscriptionLoading && !subscription && (
+        <Alert severity="warning">Your plan has expired. This listing is hidden from public results until you choose a new plan.</Alert>
+      )}
       {categoriesLoading === false && !categories?.length && (
         <Alert severity="error">Categories could not be loaded. Please try again later.</Alert>
       )}
@@ -115,7 +143,7 @@ export function ProductForm({ initialProduct }: { initialProduct?: ProductDetail
         <FormTextField control={control} name="description" label="Description" multiline minRows={5} />
         <FormTextField control={control} name="categoryId" label="Category" select disabled={categoriesLoading}>
           {categories?.map((category) => (
-            <MenuItem key={category.id} value={category.id}>
+            <MenuItem key={category.id} value={category.slug}>
               {category.name}
             </MenuItem>
           ))}

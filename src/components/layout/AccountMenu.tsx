@@ -39,6 +39,11 @@ export function AccountMenu() {
         <MenuItem component={Link} href="/dashboard/listings" onClick={close}>
           My listings
         </MenuItem>
+        {user.role === "admin" && (
+          <MenuItem component={Link} href="/admin" onClick={close}>
+            Admin
+          </MenuItem>
+        )}
         <MenuItem
           onClick={() => {
             close();

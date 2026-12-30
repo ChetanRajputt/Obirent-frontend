@@ -1,4 +1,5 @@
+import { AdminShell } from "@/features/admin/components/AdminShell";
+
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  // Admin shell: Phase 6
-  return <>{children}</>;
+  return <AdminShell>{children}</AdminShell>;
 }

@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert, Button, Paper, Skeleton, Snackbar, Stack, Typography } from "@mui/material";
 import { useGetMyProductsQuery } from "../api/productsApi";
+import { useGetMySubscriptionQuery } from "@/features/plans/api/plansApi";
 import { ListingRow } from "./ListingRow";
 
 export function MyListings({ justCreated }: { justCreated: boolean }) {
   const router = useRouter();
   const { data, isLoading, isError, refetch } = useGetMyProductsQuery();
+  const { data: subscription, isLoading: subscriptionLoading, isError: subscriptionError } = useGetMySubscriptionQuery();
   const [noticeOpen, setNoticeOpen] = useState(justCreated);
 
   // Remove ?created=1 so a refresh doesn't show the notice again.
@@ -58,6 +60,14 @@ export function MyListings({ justCreated }: { justCreated: boolean }) {
 
   return (
     <>
+      {!subscriptionLoading && !subscription && !subscriptionError && (
+        <Alert severity="warning" sx={{ mb: 2 }} action={<Button color="inherit" href="/plans">Choose a plan</Button>}>
+          Your listings are hidden until you have an active plan.
+        </Alert>
+      )}
+      {subscriptionError && (
+        <Alert severity="error" sx={{ mb: 2 }}>Your subscription status couldn&apos;t be loaded.</Alert>
+      )}
       {content}
       <Snackbar
         open={noticeOpen}

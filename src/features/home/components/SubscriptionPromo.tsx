@@ -22,7 +22,7 @@ export function SubscriptionPromo() {
               Have something to rent out?
             </Typography>
             <Typography sx={{ mt: 1, opacity: 0.9 }}>
-              Subscribe to a plan to publish your listings and start earning from items you already own.
+              Explore the available plans for listing items you own.
             </Typography>
           </Box>
           <Button href="/plans" variant="contained" color="secondary" size="large" sx={{ flexShrink: 0 }}>

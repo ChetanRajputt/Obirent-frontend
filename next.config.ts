@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
         protocol: apiUrl.protocol.slice(0, -1) as "http" | "https",
         hostname: apiUrl.hostname,
         port: apiUrl.port,
+        pathname: "/uploads/**",
       },
     ],
   },
